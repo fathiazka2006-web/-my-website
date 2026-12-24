@@ -125,5 +125,59 @@ h1{color:#db2777}
 function addEdit(){document.querySelectorAll('#list li').forEach(li=>{if(li.querySelector('.editBtn'))return;let d=[...li.querySelectorAll('button')].find(b=>b.textContent.includes('Delete'));if(!d)return;let i=d.getAttribute('onclick').match(/\d+/)[0];let b=document.createElement('button');b.textContent='Edit';b.className='editBtn';b.onclick=()=>{let n=prompt('Edit task',tasks[i].text);if(n){tasks[i].text=n;save();show();}};d.before(b);});}
 let oldShow=show;show=function(){oldShow();addEdit();};show();
 </script>
+ <script>
+(function(){
+  const list = document.querySelector('ul');
+  if(!list) return;
+
+  const box = document.createElement('div');
+  box.style.cssText = 'margin:15px 0;text-align:center;';
+  box.innerHTML = `
+    <input id="searchBox" placeholder="Search task..." style="padding:8px;width:80%;max-width:300px;border-radius:8px;border:1px solid #ccc;">
+    <div style="margin:10px 0;">
+      <button data-f="all">All</button>
+      <button data-f="pending">Pending</button>
+      <button data-f="completed">Completed</button>
+    </div>
+    <div id="counts" style="font-weight:bold;"></div>
+  `;
+  list.parentNode.insertBefore(box, list);
+
+  let filter = 'all';
+
+  function isDone(li){
+    const cb = li.querySelector('input[type="checkbox"]');
+    return (cb && cb.checked) || li.style.textDecoration.includes('line-through') || li.classList.contains('completed') || li.classList.contains('done');
+  }
+
+  function update(){
+    const q = document.getElementById('searchBox').value.toLowerCase();
+    const items = [...list.querySelectorAll('li')];
+    let done = 0;
+
+    items.forEach(li => {
+      const d = isDone(li);
+      if(d) done++;
+      const matchSearch = li.textContent.toLowerCase().includes(q);
+      const matchFilter = filter==='all' || (filter==='completed' && d) || (filter==='pending' && !d);
+      li.style.display = (matchSearch && matchFilter) ? '' : 'none';
+    });
+
+    document.getElementById('counts').textContent =
+      'Total: ' + items.length + ' | Completed: ' + done + ' | Pending: ' + (items.length - done);
+  }
+
+  document.getElementById('searchBox').addEventListener('input', update);
+  box.querySelectorAll('button').forEach(b => {
+    b.style.cssText = 'margin:0 4px;padding:6px 12px;border-radius:8px;cursor:pointer;';
+    b.onclick = () => { filter = b.dataset.f; update(); };
+  });
+
+  new MutationObserver(update).observe(list, {childList:true, subtree:true, attributes:true});
+  list.addEventListener('change', update);
+  list.addEventListener('click', () => setTimeout(update, 100));
+  update();
+})();
+</script>
 </body>
 </html>
