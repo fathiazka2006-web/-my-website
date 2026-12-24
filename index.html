@@ -107,4 +107,13 @@ function show(){
   if(f=='pending'&&t.done)return;
   if(f=='completed'&&!t.done)return;
   let late=t.due&&!t.done&&t.due<new Date().toISOString().slice(0,10);
-  html+='<li><input type="checkbox" style="width:auto" '+(t.done?'checked':'')+
+  html+='<li><input type="checkbox" style="width:auto" '+(t.done?'checked':'')+' onchange="toggle('+i+')"> <span class="'+(t.done?'done':'')+'">'+t.text+'</span> <span class="small '+(late?'late':'')+'">'+(t.due||'')+'</span> <button onclick="del('+i+')">Delete</button></li>';
+});
+document.getElementById('list').innerHTML=html;
+}
+function toggle(i){tasks[i].done=!tasks[i].done;save();show();}
+function del(i){tasks.splice(i,1);save();show();}
+start();
+</script>
+</body>
+</html>
