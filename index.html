@@ -208,5 +208,33 @@ body.dark input,body.dark select{background:#222 !important;color:#eee !importan
     localStorage.setItem('dark',on?'1':'0');
     b.textContent=on?'☀️ Light':'🌙 Dark';
   };
+ <script>
+(function(){
+const box=document.createElement('div');
+box.style.cssText='position:fixed;left:15px;bottom:15px;z-index:999;background:#fff;color:#111;padding:12px;border-radius:14px;box-shadow:0 4px 20px #0005;font-family:sans-serif';
+box.innerHTML='<b>⏰ Reminder</b><br><input id="remText" placeholder="Enna nyabagam?" style="margin:6px 0;padding:7px;width:170px"><br><input id="remTime" type="datetime-local" style="padding:7px"><br><button id="remBtn" style="margin-top:7px;padding:8px 14px;border:0;border-radius:9px;background:#6c5ce7;color:#fff;cursor:pointer">Set Alarm</button><div id="remMsg" style="font-size:13px;margin-top:6px"></div>';
+document.body.appendChild(box);
+let rem=JSON.parse(localStorage.getItem('reminder')||'null');
+function show(){document.getElementById('remMsg').textContent=rem?('Set: '+rem.text+' '+new Date(rem.time).toLocaleString()):'';}
+show();
+document.getElementById('remBtn').onclick=function(){
+const t=document.getElementById('remText').value||'Reminder';
+const v=document.getElementById('remTime').value;
+if(!v){alert('Time select pannu');return;}
+rem={text:t,time:new Date(v).getTime()};
+localStorage.setItem('reminder',JSON.stringify(rem));
+if(window.Notification)Notification.requestPermission();
+show();alert('Alarm set aachu!');
+};
+setInterval(function(){
+if(rem&&Date.now()>=rem.time){
+const t=rem.text;rem=null;localStorage.removeItem('reminder');show();
+try{const a=new(window.AudioContext||window.webkitAudioContext)();[0,400,800].forEach(function(d){const o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start(a.currentTime+d/1000);o.stop(a.currentTime+d/1000+0.3);});}catch(e){}
+if(window.Notification&&Notification.permission==='granted')new Notification('⏰ '+t);
+alert('⏰ Reminder: '+t);
+}
+},1000);
+})();
+</script>
 })();
 </script>
