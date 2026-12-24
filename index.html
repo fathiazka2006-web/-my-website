@@ -121,5 +121,9 @@ button{background:#ec4899}
 h1{color:#db2777}
 .box{border:2px solid #f9a8d4}
 </style>
+ <script>
+function addEdit(){document.querySelectorAll('#list li').forEach(li=>{if(li.querySelector('.editBtn'))return;let d=[...li.querySelectorAll('button')].find(b=>b.textContent.includes('Delete'));if(!d)return;let i=d.getAttribute('onclick').match(/\d+/)[0];let b=document.createElement('button');b.textContent='Edit';b.className='editBtn';b.onclick=()=>{let n=prompt('Edit task',tasks[i].text);if(n){tasks[i].text=n;save();show();}};d.before(b);});}
+let oldShow=show;show=function(){oldShow();addEdit();};show();
+</script>
 </body>
 </html>
